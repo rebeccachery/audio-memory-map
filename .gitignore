@@ -4,3 +4,8 @@ __pycache__/
 venv/
 .env
 *.bak
+data/regions.json
+data/signals.json
+Claude outputs/
+.DS_Store
+uploads/
