@@ -13,5 +13,9 @@ requests>=2.31,<3
 pyarrow>=7.0,<18
 
 # Optional cloud storage (uncomment when STORAGE_TYPE=CLOUD)
-# boto3>=1.28,<2
-# psycopg2-binary>=2.9,<3
+# boto3>=1.28,<2       # only needed for S3 audio uploads
+# psycopg2-binary>=2.9,<3  # already included via requirements-dev.txt for local dev/tests
+
+# Optional speech-to-text (uncomment the one matching STT_PROVIDER)
+# faster-whisper>=1.0,<2  # STT_PROVIDER=local — requires ffmpeg, see README
+# openai>=1.0,<2           # STT_PROVIDER=openai
