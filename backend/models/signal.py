@@ -29,6 +29,17 @@ class SignalStatus(str, Enum):
     STALE = "stale"
 
 
+class TranscriptStatus(str, Enum):
+    PROVIDED = "provided"  # typed by a person
+    TRANSCRIBED = "transcribed"  # written by speech-to-text
+    NO_SPEECH = "no_speech"  # speech-to-text ran and found no words
+    FAILED = "failed"  # speech-to-text didn't run; can be retried
+
+
+def default_title(signal_type: SignalType, transcript: str) -> str:
+    return transcript[:60].strip() or f"{SignalType(signal_type).value} signal"
+
+
 class SignalCreate(BaseModel):
     region_id: UUID
     type: SignalType
@@ -64,6 +75,8 @@ class SignalResponse(BaseModel):
     audio_duration_s: Optional[float] = None
     language_detected: Optional[str] = None
     transcript_original: str = ""
+    transcript_status: Optional[TranscriptStatus] = None
+    transcript_model: Optional[str] = None
     categories: list[str] = Field(default_factory=list)
     reporter_hash: Optional[str] = None
     client_id: Optional[str] = None
@@ -81,6 +94,8 @@ class SignalResponse(BaseModel):
         *,
         audio_ref: str,
         transcript_original: str = "",
+        transcript_status: Optional[TranscriptStatus] = None,
+        transcript_model: Optional[str] = None,
         language_detected: Optional[str] = None,
         audio_duration_s: Optional[float] = None,
         signal_id: Optional[UUID] = None,
@@ -89,7 +104,7 @@ class SignalResponse(BaseModel):
     ) -> "SignalResponse":
         now = datetime.now(timezone.utc)
         captured_at = payload.captured_at or now
-        title = payload.title or transcript_original[:60].strip() or f"{payload.type.value} signal"
+        title = payload.title or default_title(payload.type, transcript_original)
 
         return cls(
             id=signal_id or uuid4(),
@@ -105,6 +120,8 @@ class SignalResponse(BaseModel):
             audio_duration_s=audio_duration_s,
             language_detected=language_detected,
             transcript_original=transcript_original or payload.transcript or "",
+            transcript_status=transcript_status,
+            transcript_model=transcript_model,
             categories=payload.categories,
             client_id=payload.client_id,
             local_id=payload.local_id,

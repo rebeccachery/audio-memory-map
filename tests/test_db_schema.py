@@ -19,4 +19,4 @@ def test_migration_files_are_ordered():
     migration_files = sorted(MIGRATIONS_DIR.glob("*.sql"))
     names = [path.name for path in migration_files]
 
-    assert names == ["001_init_postgis.sql", "002_signals_and_regions.sql"]
+    assert names == ["001_init_postgis.sql", "002_signals_and_regions.sql", "003_transcript_status.sql"]

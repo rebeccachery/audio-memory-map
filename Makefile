@@ -3,7 +3,7 @@ PYTHON ?= ./venv/bin/python
 # Project root must be on PYTHONPATH so `backend` imports resolve
 export PYTHONPATH := $(CURDIR)
 
-.PHONY: setup-dev check-dev-deps db-up db-down db-logs db-ready db-wait migrate db-smoke
+.PHONY: setup-dev check-dev-deps db-up db-down db-logs db-ready db-wait migrate db-smoke seed-region
 
 setup-dev:
 	$(PYTHON) -m pip install -r requirements-dev.txt
@@ -42,3 +42,6 @@ db-smoke: db-up
 	$(MAKE) migrate
 	@docker compose exec db psql -U postgres -d disaster_signals -c "SELECT PostGIS_Version();"
 	@docker compose exec db psql -U postgres -d disaster_signals -c "\dt"
+
+seed-region:
+	$(PYTHON) -m backend.scripts.seed_region

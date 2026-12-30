@@ -67,3 +67,10 @@ class RegionResponse(BaseModel):
             ]
         }
     }
+
+
+class RegionCreateResult(BaseModel):
+    """Response for POST /regions — the only place write_token is ever shown."""
+
+    region: RegionResponse
+    write_token: str
